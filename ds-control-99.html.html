@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Dar Safeera</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--rose:#f5ebe7;--deep:#2c0a14;--wine:#6b1a2e;--blush:#e8c4b8;--gold:#c9a97a;--cream:#faf6f3;--text:#1a0a0f;--muted:#8a7070;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Jost',sans-serif;background:#f0f0f0;color:var(--text);}
+
+/* ADMIN NAV */
+.admin-nav{background:var(--deep);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;}
+.admin-logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold);font-weight:300;text-decoration:none;}
+.admin-logo em{font-style:italic;}
+.admin-nav-right{display:flex;gap:1rem;align-items:center;}
+.admin-nav a{color:rgba(255,255,255,.6);text-decoration:none;font-size:.73rem;letter-spacing:.12em;text-transform:uppercase;transition:color .2s;}
+.admin-nav a:hover{color:var(--gold);}
+.admin-badge{background:var(--gold);color:var(--deep);padding:.25rem .8rem;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;}
+
+/* LAYOUT */
+.admin-body{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 64px);}
+.admin-sidebar{background:white;border-right:1px solid #e8e0d8;padding:2rem 0;}
+.sidebar-section{padding:0 1.5rem;margin-bottom:2rem;}
+.sidebar-section h4{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;}
+.sidebar-btn{display:flex;align-items:center;gap:.8rem;width:100%;padding:.75rem 1.5rem;background:none;border:none;font-family:'Jost',sans-serif;font-size:.82rem;color:var(--text);cursor:pointer;transition:background .2s;text-align:left;}
+.sidebar-btn:hover{background:var(--rose);}
+.sidebar-btn.active{background:var(--rose);color:var(--wine);font-weight:500;}
+.sidebar-btn .icon{font-size:1.1rem;width:24px;}
+.sidebar-divider{height:1px;background:#f0ece8;margin:1rem 0;}
+.sidebar-stats{padding:1rem 1.5rem;background:var(--rose);margin:0 1rem;border-left:3px solid var(--wine);}
+.sidebar-stats p{font-size:.75rem;color:var(--muted);margin-bottom:.3rem;}
+.sidebar-stats strong{font-size:1.5rem;font-family:'Cormorant Garamond',serif;color:var(--wine);display:block;}
+
+/* MAIN */
+.admin-main{padding:2rem;overflow-y:auto;}
+.admin-panel{display:none;}
+.admin-panel.active{display:block;}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+.page-header h1{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--deep);}
+.page-header h1 em{color:var(--wine);font-style:italic;}
+.add-btn{background:var(--wine);color:white;border:none;padding:.75rem 1.5rem;font-family:'Jost',sans-serif;font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:background .3s;display:flex;align-items:center;gap:.5rem;}
+.add-btn:hover{background:var(--deep);}
+
+/* ABAYA ADMIN GRID */
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;}
+.admin-card{background:white;border-radius:4px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.admin-card-img{aspect-ratio:3/4;background:var(--rose);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.admin-card-img img{width:100%;height:100%;object-fit:cover;}
+.admin-card-img .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;width:100%;height:100%;}
+.admin-card-badge{position:absolute;top:.7rem;left:.7rem;background:var(--wine);color:white;padding:.2rem .6rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;}
+.admin-card-info{padding:1rem 1.2rem;}
+.admin-card-info h3{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;color:var(--deep);margin-bottom:.2rem;}
+.admin-card-info .fabric{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem;}
+.admin-card-info .price{font-size:.95rem;color:var(--wine);font-weight:500;margin-bottom:.8rem;}
+.admin-card-actions{display:flex;gap:.5rem;}
+.edit-btn{flex:1;background:var(--cream);color:var(--wine);border:1px solid rgba(201,169,122,.4);padding:.5rem;font-family:'Jost',sans-serif;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.edit-btn:hover{background:var(--wine);color:white;border-color:var(--wine);}
+.del-btn{background:#fee;color:#c0392b;border:1px solid #fcc;padding:.5rem .8rem;font-family:'Jost',sans-serif;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.del-btn:hover{background:#c0392b;color:white;border-color:#c0392b;}
+.link-btn{flex:1;background:var(--deep);color:var(--gold);border:none;padding:.5rem;font-family:'Jost',sans-serif;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.link-btn:hover{background:var(--wine);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(44,10,20,.55);z-index:999;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:white;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;padding:2.5rem;position:relative;border-radius:4px;animation:minIn .25s ease;}
+@keyframes minIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.modal-close{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--muted);}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:300;color:var(--deep);margin-bottom:.3rem;}
+.modal-sub{font-size:.75rem;color:var(--muted);margin-bottom:1.8rem;}
+.mfield{margin-bottom:1.1rem;}
+.mfield label{display:block;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+.mfield input,.mfield select,.mfield textarea{width:100%;padding:.8rem 1rem;border:1px solid rgba(201,169,122,.4);font-family:'Jost',sans-serif;font-size:.85rem;color:var(--text);outline:none;transition:border-color .25s;background:var(--cream);border-radius:0;-webkit-appearance:none;}
+.mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--wine);}
+.mfield textarea{resize:vertical;min-height:80px;}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.mfield-hint{font-size:.68rem;color:var(--muted);margin-top:.3rem;line-height:1.5;}
+.modal-actions{display:flex;gap:.8rem;margin-top:1.5rem;}
+.modal-save{flex:1;background:var(--wine);color:white;border:none;padding:.95rem;font-family:'Jost',sans-serif;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .3s;}
+.modal-save:hover{background:var(--deep);}
+.modal-cancel{background:var(--cream);color:var(--muted);border:1px solid #ddd;padding:.95rem 1.5rem;font-family:'Jost',sans-serif;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.modal-cancel:hover{background:#f0f0f0;}
+
+/* IMAGE PREVIEW */
+.img-preview{width:100%;aspect-ratio:16/9;background:var(--rose);border:2px dashed rgba(201,169,122,.5);display:flex;align-items:center;justify-content:center;margin-top:.5rem;overflow:hidden;position:relative;}
+.img-preview img{width:100%;height:100%;object-fit:cover;}
+.img-preview span{font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+
+/* COLORS INPUT */
+.colors-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem;}
+.color-tag{background:var(--rose);color:var(--wine);padding:.25rem .7rem;font-size:.7rem;display:flex;align-items:center;gap:.4rem;}
+.color-tag button{background:none;border:none;cursor:pointer;color:var(--wine);font-size:.9rem;line-height:1;}
+.color-add-row{display:flex;gap:.5rem;margin-top:.5rem;}
+.color-add-row input{flex:1;padding:.6rem .8rem;border:1px solid rgba(201,169,122,.4);font-family:'Jost',sans-serif;font-size:.8rem;background:var(--cream);outline:none;}
+.color-add-row input:focus{border-color:var(--wine);}
+.color-add-btn{background:var(--wine);color:white;border:none;padding:.6rem 1rem;font-size:.7rem;cursor:pointer;font-family:'Jost',sans-serif;}
+
+/* CONFIRM DELETE */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(44,10,20,.55);z-index:1000;align-items:center;justify-content:center;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:white;padding:2rem;max-width:360px;width:90%;border-radius:4px;text-align:center;}
+.confirm-box h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--deep);margin-bottom:.5rem;}
+.confirm-box p{font-size:.82rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;}
+.confirm-actions{display:flex;gap:.7rem;}
+.confirm-del{flex:1;background:#c0392b;color:white;border:none;padding:.85rem;font-family:'Jost',sans-serif;font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;}
+.confirm-keep{flex:1;background:var(--cream);color:var(--muted);border:1px solid #ddd;padding:.85rem;font-family:'Jost',sans-serif;font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--deep);color:var(--gold);padding:.9rem 1.6rem;font-family:'Jost',sans-serif;font-size:.78rem;letter-spacing:.1em;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;border-radius:2px;max-width:300px;}
+.toast.show{opacity:1;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:5rem 2rem;color:var(--muted);}
+.empty-state .empty-icon{font-size:3.5rem;display:block;margin-bottom:1rem;}
+.empty-state h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--deep);margin-bottom:.5rem;}
+.empty-state p{font-size:.83rem;line-height:1.7;}
+
+/* HOW-TO PANEL */
+.howto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;margin-bottom:2rem;}
+.howto-card{background:white;padding:1.8rem;box-shadow:0 2px 12px rgba(0,0,0,.06);border-left:4px solid var(--wine);}
+.howto-card h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--deep);margin-bottom:.7rem;display:flex;align-items:center;gap:.6rem;}
+.howto-card p{font-size:.82rem;color:var(--muted);line-height:1.7;}
+.howto-card code{background:var(--rose);color:var(--wine);padding:.15rem .4rem;font-size:.78rem;display:inline-block;margin-top:.4rem;word-break:break-all;}
+
+@media(max-width:768px){
+  .admin-body{grid-template-columns:1fr;}
+  .admin-sidebar{display:none;}
+  .mrow{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- DELETE CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3>Delete Abaya?</h3>
+    <p>This cannot be undone. The abaya will be removed from your website collection.</p>
+    <div class="confirm-actions">
+      <button class="confirm-keep" onclick="closeConfirm()">Keep It</button>
+      <button class="confirm-del" id="confirmDelBtn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modalTitle">Add New Abaya</h2>
+    <div class="modal-sub" id="modalSub">Fill in the details for this abaya</div>
+
+    <div class="mfield">
+      <label>Abaya Name *</label>
+      <input type="text" id="mName" placeholder="e.g. Rose Petal Abaya">
+    </div>
+    <div class="mrow">
+      <div class="mfield">
+        <label>Price *</label>
+        <input type="text" id="mPrice" placeholder="e.g. ₦85,000">
+      </div>
+      <div class="mfield">
+        <label>Fabric / Detail</label>
+        <input type="text" id="mFabric" placeholder="e.g. Embroidered Lace">
+      </div>
+    </div>
+    <div class="mfield">
+      <label>Description</label>
+      <textarea id="mDesc" placeholder="Describe this abaya — fabric, features, what makes it special..."></textarea>
+    </div>
+    <div class="mrow">
+      <div class="mfield">
+        <label>Badge Label</label>
+        <input type="text" id="mBadge" placeholder="e.g. Bestseller, New In, Limited">
+      </div>
+      <div class="mfield">
+        <label>Badge Style</label>
+        <select id="mBadgeType">
+          <option value="">Default (Wine/Maroon)</option>
+          <option value="pbadge-new">Gold (New In)</option>
+          <option value="pbadge-sold">Grey (Sold Out)</option>
+        </select>
+      </div>
+    </div>
+    <div class="mfield">
+      <label>Product Image URL</label>
+      <input type="url" id="mImageUrl" placeholder="https://... (paste image link from Instagram or Google Drive)" oninput="previewImg(this.value)">
+      <div class="mfield-hint">💡 Upload your Instagram photo to Google Drive, right-click → Get link → paste here. Or use any direct image URL.</div>
+      <div class="img-preview" id="imgPreview"><span>Image preview will appear here</span></div>
+    </div>
+    <div class="mfield">
+      <label>Background Colour (for placeholder)</label>
+      <input type="text" id="mBg" placeholder="#f5ebe7">
+    </div>
+    <div class="mrow">
+      <div class="mfield">
+        <label>Emoji Icon</label>
+        <input type="text" id="mEmoji" placeholder="🌸" maxlength="4">
+      </div>
+      <div class="mfield">
+        <label>Placeholder Robe Colour</label>
+        <input type="color" id="mRobeBg" value="#e8b4b8" style="padding:.3rem;height:42px;">
+      </div>
+    </div>
+    <div class="mfield">
+      <label>Available Colours</label>
+      <div class="colors-row" id="colorTags"></div>
+      <div class="color-add-row">
+        <input type="text" id="colorInput" placeholder="e.g. Blush Pink" onkeydown="if(event.key==='Enter'){addColor();event.preventDefault();}">
+        <button class="color-add-btn" onclick="addColor()">+ Add</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="saveAbaya()">Save Abaya</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN NAV -->
+<nav class="admin-nav">
+  <a class="admin-logo" href="dar-safeera.html"><em>Dar</em> Safeera</a>
+  <div class="admin-nav-right">
+    <span class="admin-badge">Admin Panel</span>
+    <a href="dar-safeera.html" target="_blank">View Website ↗</a>
+  </div>
+</nav>
+
+<div class="admin-body">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-section">
+      <h4>Manage</h4>
+      <button class="sidebar-btn active" onclick="showPanel('collection',this)"><span class="icon">👗</span> Collection</button>
+      <button class="sidebar-btn" onclick="showPanel('howto',this)"><span class="icon">📖</span> How to Post Links</button>
+      <button class="sidebar-btn" onclick="showPanel('settings',this)"><span class="icon">⚙️</span> Settings</button>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-stats">
+        <p>Total Abayas</p>
+        <strong id="statCount">0</strong>
+        <p style="margin-top:.5rem">On Website Now</p>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <h4>Quick Actions</h4>
+      <button class="sidebar-btn" onclick="document.getElementById('modalOverlay').classList.add('open');editingId=null;resetForm()"><span class="icon">➕</span> Add New Abaya</button>
+      <button class="sidebar-btn" onclick="window.open('dar-safeera.html','_blank')"><span class="icon">🌐</span> View Website</button>
+      <button class="sidebar-btn" onclick="exportData()"><span class="icon">💾</span> Export Data</button>
+      <button class="sidebar-btn" onclick="resetToDefault()" style="color:#c0392b"><span class="icon">🔄</span> Reset to Default</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+
+    <!-- COLLECTION PANEL -->
+    <div class="admin-panel active" id="panel-collection">
+      <div class="page-header">
+        <h1>Your <em>Collection</em></h1>
+        <button class="add-btn" onclick="openAddModal()">➕ Add New Abaya</button>
+      </div>
+      <div class="admin-grid" id="adminGrid"></div>
+    </div>
+
+    <!-- HOW TO POST LINKS PANEL -->
+    <div class="admin-panel" id="panel-howto">
+      <div class="page-header">
+        <h1>Instagram <em>Link Guide</em></h1>
+      </div>
+      <div class="howto-grid">
+        <div class="howto-card">
+          <h3>📸 Step 1: Post on Instagram</h3>
+          <p>Post your abaya photo on Instagram as normal at <strong>@darsafeera</strong>.</p>
+        </div>
+        <div class="howto-card">
+          <h3>🌐 Step 2: Add to Website</h3>
+          <p>Go to the <strong>Collection</strong> panel in this admin and click <strong>"Add New Abaya"</strong>. Fill in the details and save.</p>
+        </div>
+        <div class="howto-card">
+          <h3>🔗 Step 3: Copy the Direct Link</h3>
+          <p>After saving, click <strong>"Copy Link"</strong> on the abaya card. Each abaya gets a unique direct URL like:</p>
+          <code id="sampleLink">dar-safeera.html#abaya-1</code>
+        </div>
+        <div class="howto-card">
+          <h3>📲 Step 4: Add to Instagram Post</h3>
+          <p>In your Instagram post caption, write something like:<br><br>
+          <em>"🛍️ Order this now — link in bio! →"</em><br><br>
+          Then update your <strong>bio link</strong> (or use Linktree) to point to that abaya's direct URL.</p>
+        </div>
+        <div class="howto-card">
+          <h3>💡 Pro Tip: Linktree</h3>
+          <p>Create a free <strong>Linktree</strong> account and add one link per abaya. That way each Instagram post caption can say "Link in bio → [Abaya Name]" and customers go straight to it!</p>
+        </div>
+        <div class="howto-card">
+          <h3>✅ Result</h3>
+          <p>Customers click the link, land directly on the abaya page, see the details, sizes, colours — and click <strong>"Order Now"</strong> right there!</p>
+        </div>
+      </div>
+      <div style="background:white;padding:2rem;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:1.2rem;color:var(--deep)">Your Current Abaya Links</h3>
+        <div id="linksList"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div class="admin-panel" id="panel-settings">
+      <div class="page-header">
+        <h1>Website <em>Settings</em></h1>
+      </div>
+      <div style="background:white;padding:2rem;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.06);max-width:560px;">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:1.5rem;color:var(--deep)">Brand Information</h3>
+        <div class="mfield"><label>WhatsApp Number</label><input type="text" value="+234 706 888 6422" readonly style="background:#f8f8f8;"></div>
+        <div class="mfield"><label>Instagram Handle</label><input type="text" value="@darsafeera" readonly style="background:#f8f8f8;"></div>
+        <div class="mfield"><label>Location</label><input type="text" value="Abuja, Nigeria" readonly style="background:#f8f8f8;"></div>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:1rem;line-height:1.7;">To change these settings, edit the <strong>dar-safeera.html</strong> file directly and search for the WhatsApp number or Instagram handle.</p>
+      </div>
+      <br>
+      <div style="background:white;padding:2rem;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.06);max-width:560px;">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:1rem;color:var(--deep)">Data Management</h3>
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.7;">All abaya data is stored in your browser's local storage. Export it as a backup, or reset to the default collection.</p>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap;">
+          <button class="add-btn" onclick="exportData()">💾 Export Backup</button>
+          <button style="background:#fee;color:#c0392b;border:1px solid #fcc;padding:.75rem 1.2rem;font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;" onclick="resetToDefault()">🔄 Reset Collection</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const STORE_KEY = 'darSafeeraAbayas';
+const DEFAULT_ABAYAS = [
+  {id:'1',name:'Rose Petal Abaya',fabric:'Embroidered Lace Detail',price:'₦85,000',badge:'Bestseller',badgeType:'',colors:['Blush Pink','Dusty Rose','Mauve'],emoji:'🌸',bg:'#f5ebe7',robeBg:'#e8b4b8',desc:'A stunning embroidered abaya featuring delicate lace detail on the cuffs and hem. Crafted from premium crepe fabric in our signature blush rose tone.',imageUrl:''},
+  {id:'2',name:'Sage Garden Abaya',fabric:'Premium Crepe Fabric',price:'₦75,000',badge:'New In',badgeType:'pbadge-new',colors:['Sage Green','Mint','Olive'],emoji:'🍃',bg:'#e8f0e8',robeBg:'#9dba9d',desc:'Effortlessly elegant in sage green, this lightweight crepe abaya drapes beautifully.',imageUrl:''},
+  {id:'3',name:'Golden Taupe Abaya',fabric:'Embellished Cuffs',price:'₦90,000',badge:'',badgeType:'',colors:['Warm Taupe','Camel','Champagne'],emoji:'✨',bg:'#ede8e0',robeBg:'#c8b89a',desc:'Gold embellishments on the cuffs. Understated luxury.',imageUrl:''},
+  {id:'4',name:'Ivory Pearl Abaya',fabric:'Chiffon with Lace Trim',price:'₦95,000',badge:'Ramadan Edit',badgeType:'',colors:['Ivory','Pearl White','Off-White'],emoji:'🤍',bg:'#f0ede8',robeBg:'#e8e0d0',desc:'Bridal-worthy ivory chiffon abaya with intricate lace trim.',imageUrl:''},
+  {id:'5',name:'Mauve Luxe Abaya',fabric:'With Matching Hijab',price:'₦88,000',badge:'',badgeType:'',colors:['Deep Mauve','Burgundy','Wine'],emoji:'🍷',bg:'#ede0df',robeBg:'#9a4a5a',desc:'Rich mauve abaya with matching hijab. A complete ready-to-wear set.',imageUrl:''},
+  {id:'6',name:'Sky Mist Abaya',fabric:'Lightweight Summer Crepe',price:'₦78,000',badge:'Limited',badgeType:'',colors:['Sky Blue','Powder Blue','Mist'],emoji:'🩵',bg:'#e8edf0',robeBg:'#8ab0c0',desc:'Breezy summer abaya in powder blue. Ultra-lightweight.',imageUrl:''}
+];
+
+let editingId = null;
+let pendingDeleteId = null;
+let currentColors = [];
+
+function getAbayas(){ try{ const d=localStorage.getItem(STORE_KEY); return d?JSON.parse(d):DEFAULT_ABAYAS; }catch(e){ return DEFAULT_ABAYAS; } }
+function saveAbayas(arr){ localStorage.setItem(STORE_KEY, JSON.stringify(arr)); }
+function genId(){ return Date.now().toString(36)+Math.random().toString(36).substr(2,5); }
+
+function showPanel(name, btn){
+  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='howto') renderLinks();
+}
+
+function renderAdmin(){
+  const abayas = getAbayas();
+  document.getElementById('statCount').textContent = abayas.length;
+  const grid = document.getElementById('adminGrid');
+  if(!abayas.length){
+    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><span class="empty-icon">👗</span><h3>No Abayas Yet</h3><p>Click "Add New Abaya" to start building your collection.</p></div>`;
+    return;
+  }
+  grid.innerHTML = abayas.map(a=>`
+    <div class="admin-card">
+      <div class="admin-card-img">
+        ${a.imageUrl?`<img src="${a.imageUrl}" alt="${a.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`:``}
+        <div class="placeholder" style="background:${a.bg};${a.imageUrl?'display:none':''}">
+          <div style="width:80px;height:120px;border-radius:40px 40px 5px 5px;background:${a.robeBg};display:flex;align-items:center;justify-content:center;font-size:1.8rem">${a.emoji||'👗'}</div>
+          <span style="font-size:.65rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase">${a.imageUrl?'':'No image'}</span>
+        </div>
+        ${a.badge?`<span class="admin-card-badge">${a.badge}</span>`:''}
+      </div>
+      <div class="admin-card-info">
+        <h3>${a.name}</h3>
+        <div class="fabric">${a.fabric}</div>
+        <div class="price">${a.price}</div>
+        <div class="admin-card-actions">
+          <button class="edit-btn" onclick="openEditModal('${a.id}')">✏️ Edit</button>
+          <button class="del-btn" onclick="confirmDelete('${a.id}')">🗑️</button>
+        </div>
+        <div class="admin-card-actions" style="margin-top:.4rem">
+          <button class="link-btn" onclick="copyLink('${a.id}')">🔗 Copy Link</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLinks(){
+  const abayas = getAbayas();
+  const base = window.location.href.replace('dar-safeera-admin.html','dar-safeera.html');
+  document.getElementById('sampleLink').textContent = base.split('#')[0]+'#abaya-1';
+  const el = document.getElementById('linksList');
+  if(!abayas.length){ el.innerHTML='<p style="color:var(--muted);font-size:.82rem">No abayas yet.</p>'; return; }
+  el.innerHTML = abayas.map(a=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem 0;border-bottom:1px solid #f0ece8;flex-wrap:wrap;gap:.5rem">
+      <div>
+        <div style="font-size:.85rem;font-weight:500;color:var(--deep)">${a.name}</div>
+        <code style="font-size:.68rem;color:var(--wine);background:var(--rose);padding:.1rem .4rem">${base.split('#')[0]}#abaya-${a.id}</code>
+      </div>
+      <button class="link-btn" onclick="copyLink('${a.id}')" style="padding:.5rem 1rem;font-size:.68rem">🔗 Copy</button>
+    </div>
+  `).join('');
+}
+
+function openAddModal(){
+  editingId=null; resetForm();
+  document.getElementById('modalTitle').textContent='Add New Abaya';
+  document.getElementById('modalSub').textContent='Fill in the details for this abaya';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function openEditModal(id){
+  const abayas=getAbayas(); const a=abayas.find(x=>x.id===id); if(!a)return;
+  editingId=id;
+  document.getElementById('modalTitle').textContent='Edit Abaya';
+  document.getElementById('modalSub').textContent='Update the details for this abaya';
+  document.getElementById('mName').value=a.name||'';
+  document.getElementById('mPrice').value=a.price||'';
+  document.getElementById('mFabric').value=a.fabric||'';
+  document.getElementById('mDesc').value=a.desc||'';
+  document.getElementById('mBadge').value=a.badge||'';
+  document.getElementById('mBadgeType').value=a.badgeType||'';
+  document.getElementById('mImageUrl').value=a.imageUrl||'';
+  document.getElementById('mBg').value=a.bg||'#f5ebe7';
+  document.getElementById('mEmoji').value=a.emoji||'';
+  document.getElementById('mRobeBg').value=a.robeBg||'#e8b4b8';
+  currentColors=[...(a.colors||[])];
+  renderColorTags();
+  previewImg(a.imageUrl||'');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
+
+function resetForm(){
+  ['mName','mPrice','mFabric','mDesc','mBadge','mImageUrl','mBg','mEmoji'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('mBadgeType').value='';
+  document.getElementById('mRobeBg').value='#e8b4b8';
+  currentColors=[];
+  renderColorTags();
+  previewImg('');
+}
+
+function saveAbaya(){
+  const name=document.getElementById('mName').value.trim();
+  const price=document.getElementById('mPrice').value.trim();
+  if(!name||!price){ alert('Please enter at least a name and price.'); return; }
+  const abayas=getAbayas();
+  const data={
+    id: editingId || genId(),
+    name, price,
+    fabric: document.getElementById('mFabric').value.trim(),
+    desc: document.getElementById('mDesc').value.trim(),
+    badge: document.getElementById('mBadge').value.trim(),
+    badgeType: document.getElementById('mBadgeType').value,
+    imageUrl: document.getElementById('mImageUrl').value.trim(),
+    bg: document.getElementById('mBg').value||'#f5ebe7',
+    emoji: document.getElementById('mEmoji').value||'👗',
+    robeBg: document.getElementById('mRobeBg').value||'#e8b4b8',
+    colors: [...currentColors]
+  };
+  if(editingId){
+    const idx=abayas.findIndex(x=>x.id===editingId);
+    if(idx>-1) abayas[idx]=data;
+  } else {
+    abayas.push(data);
+  }
+  saveAbayas(abayas);
+  closeModal();
+  renderAdmin();
+  showToast(editingId?'✅ Abaya updated!':'✅ Abaya added to your collection!');
+}
+
+function confirmDelete(id){ pendingDeleteId=id; document.getElementById('confirmOverlay').classList.add('open'); document.getElementById('confirmDelBtn').onclick=()=>doDelete(id); }
+function closeConfirm(){ document.getElementById('confirmOverlay').classList.remove('open'); pendingDeleteId=null; }
+function doDelete(id){
+  const abayas=getAbayas().filter(x=>x.id!==id);
+  saveAbayas(abayas);
+  closeConfirm();
+  renderAdmin();
+  showToast('🗑️ Abaya deleted.');
+}
+
+function addColor(){
+  const input=document.getElementById('colorInput');
+  const val=input.value.trim();
+  if(!val)return;
+  if(!currentColors.includes(val)){ currentColors.push(val); renderColorTags(); }
+  input.value='';
+}
+function removeColor(c){ currentColors=currentColors.filter(x=>x!==c); renderColorTags(); }
+function renderColorTags(){
+  document.getElementById('colorTags').innerHTML=currentColors.map(c=>`<span class="color-tag">${c}<button onclick="removeColor('${c}')">×</button></span>`).join('');
+}
+
+function previewImg(url){
+  const p=document.getElementById('imgPreview');
+  if(url){ p.innerHTML=`<img src="${url}" alt="preview" onerror="this.parentElement.innerHTML='<span>Could not load image. Check the URL.</span>'">`; }
+  else{ p.innerHTML='<span>Image preview will appear here</span>'; }
+}
+
+function copyLink(id){
+  const base=window.location.href.replace('dar-safeera-admin.html','dar-safeera.html').split('#')[0];
+  const link=base+'#abaya-'+id;
+  navigator.clipboard.writeText(link).then(()=>showToast('🔗 Link copied! Paste in Instagram caption.')).catch(()=>{
+    const el=document.createElement('textarea');el.value=link;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);
+    showToast('🔗 Link copied!');
+  });
+}
+
+function exportData(){
+  const data=JSON.stringify(getAbayas(),null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dar-safeera-backup.json';a.click();
+  showToast('💾 Data exported!');
+}
+
+function resetToDefault(){
+  if(confirm('Reset to default collection? Your custom abayas will be lost.')){
+    localStorage.removeItem(STORE_KEY);
+    renderAdmin();
+    showToast('🔄 Reset to default collection.');
+  }
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  // Init with defaults if empty
+  if(!localStorage.getItem(STORE_KEY)) saveAbayas(DEFAULT_ABAYAS);
+  renderAdmin();
+});
+</script>
+</body>
+</html>
